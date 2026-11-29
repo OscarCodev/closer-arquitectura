@@ -10,6 +10,8 @@ const NEW_SESSION_WINDOW_MS = 2 * 60 * 1000
 /**
  * Token efímero de Gemini Live con `liveConnectConstraints`: modelo, voz, transcripción y prompt
  * quedan fijados en el servidor. El navegador solo puede abrir esa sesión, una vez, por tiempo limitado.
+ *
+ * `v1alpha`: @google/genai 3.6.1 solo admite tokens efímeros en esa versión (la web también la usa al conectar).
  */
 @Injectable()
 export class GeminiLiveVoiceAdapter implements LiveVoicePort {
