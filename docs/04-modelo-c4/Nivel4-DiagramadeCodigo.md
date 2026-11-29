@@ -35,4 +35,4 @@ El diagrama ilustra el camino exitoso; las ramas anteriores forman parte del con
 
 Adapter para IA, Repository para datos, Facade para comunicación entre módulos, SRP para separar responsabilidades y DIP para depender de contratos. Las estrategias de rúbrica, fábricas y observadores quedan sujetos a la necesidad real.
 
-[Diseño interno](../03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md) · [Patrones](../03-diseño-de-software/diseño-interno/patrones-de-diseño.md) · [Principios](../03-diseño-de-software/diseño-interno/principios-de-diseño.md).
+[Siguiente: despliegue](Despliegue-DiagramadeDespliegue.md) · [Diseño interno](../03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md) · [Patrones](../03-diseño-de-software/diseño-interno/patrones-de-diseño.md) · [Principios](../03-diseño-de-software/diseño-interno/principios-de-diseño.md).

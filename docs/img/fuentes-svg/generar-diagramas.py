@@ -137,3 +137,13 @@ svg_diagram('nivel3-componentes-implementado', 'C4 · Nivel 3 · Módulos de la 
  [('api','id','Invoca'),('api','pr','Invoca'),('api','pa','Invoca'),('id','pu','Usa'),('pr','pu','Usa'),('pa','pu','Usa'),('pg','pu','Implementa','impl'),('rd','pu','Implementa','impl'),('ia','pu','Implementa','impl')],
  subtitle=IMPL, note='También: support (contacto + webhook) y health (live · ready · metrics). ESLint impide que dominio y aplicación importen Prisma, Redis o Gemini.')
 print('Vistas de implementación generadas.')
+
+# ── Despliegue en producción (Sprint 3): dónde corre cada contenedor. ──
+svg_diagram('despliegue-produccion', 'C4 · Despliegue · Producción', [
+ [n('u','Usuario · navegador','Web · micrófono · audio',color='actor')],
+ [n('cf','Cloudflare','DNS · TLS · CDN (proxy)','oscarbautista.tech',color='infra'),n('gh','GitHub Actions','CI: pruebas · CD: imagen,','migraciones y despliegue',color='infra')],
+ [n('vc','Vercel · web Next.js','closer.oscarbautista.tech','Estáticos en CDN',color='web'),n('rn','Render · API NestJS','closer-api.oscarbautista.tech','Imagen Docker · Virginia')],
+ [n('sb','Supabase','PostgreSQL (Supavisor) · Auth',color='data'),n('up','Upstash · Redis','Caché · rate limit',color='data'),n('gm','Google Gemini','Texto y voz en vivo',color='ext')]],
+ [('u','cf','HTTPS'),('cf','rn',''),('cf','vc','Proxy + CDN'),('gh','rn','Deploy hook'),('rn','sb','SQL · JWT'),('rn','up','Caché · límites'),('rn','gm','IA texto')],
+ subtitle='Producción · Closer (Sprint 3)', note='El navegador llama a la API por closer-api.oscarbautista.tech (Cloudflare), inicia sesión con Supabase Auth y abre la voz por WSS directo con Gemini Live.')
+print('Diagrama de despliegue generado.')

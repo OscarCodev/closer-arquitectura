@@ -39,6 +39,7 @@ La documentación sigue el orden del proyecto: análisis y propuesta (Sprint 1),
 - [Nivel 2 · Contenedores](04-modelo-c4/Nivel2-DiagramadeContenedores.md) · propuesta e implementación
 - [Nivel 3 · Componentes](04-modelo-c4/Nivel3-Diagrama-de-Componentes.md) · propuesta e implementación
 - [Nivel 4 · Código](04-modelo-c4/Nivel4-DiagramadeCodigo.md)
+- [Despliegue · Producción](04-modelo-c4/Despliegue-DiagramadeDespliegue.md) · plataforma por componente, URLs públicas y verificación
 
 ## 5. Especificaciones (SDD)
 
@@ -51,6 +52,8 @@ La documentación sigue el orden del proyecto: análisis y propuesta (Sprint 1),
 - [Pruebas de carga con k6](pruebas/pruebas-carga.md).
 
 ## 7. Despliegue
+
+En producción: web en https://closer.oscarbautista.tech y API en https://closer-api.oscarbautista.tech/api/v1 ([diagrama de despliegue](04-modelo-c4/Despliegue-DiagramadeDespliegue.md)).
 
 - [Guía de despliegue (Supabase, Render, Vercel, Upstash, Cloudflare)](despliegue/guia-despliegue.md)
 - [CI/CD con GitHub Actions](despliegue/ci-cd.md)

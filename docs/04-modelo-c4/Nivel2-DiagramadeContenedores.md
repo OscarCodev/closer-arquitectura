@@ -53,6 +53,6 @@ La propuesta anterior se conserva como diseño del Sprint 1. Así quedaron los c
 | API → Redis | Caché *cache-aside* y contadores de límites |
 | API → Gemini | Adaptadores con salida JSON estructurada y reintentos |
 
-Despliegue y escalabilidad: [ADR-009](../arquitectura/ADR-009-escalabilidad.md) y [CI/CD](../despliegue/ci-cd.md).
+En producción la web corre en Vercel y la API en una instancia de Render, ambas detrás de Cloudflare; la topología con nginx y 3 réplicas es la del stack escalable de `infra/docker-compose.prod.yml`. Dónde corre cada contenedor: [Despliegue · Producción](Despliegue-DiagramadeDespliegue.md). Escalabilidad: [ADR-009](../arquitectura/ADR-009-escalabilidad.md). Pipeline: [CI/CD](../despliegue/ci-cd.md).
 
 [Anterior: contexto](Nivel1-DiagramadeContextodelSistema.md) · [Siguiente: componentes](Nivel3-Diagrama-de-Componentes.md).

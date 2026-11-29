@@ -1,11 +1,15 @@
 # Guía de despliegue (opción A: servicios administrados)
 
+> **Estado actual:** desplegado y operativo en https://closer.oscarbautista.tech (web) y https://closer-api.oscarbautista.tech/api/v1 (API). Plataforma por componente, URLs y verificación: [Despliegue · Producción](../04-modelo-c4/Despliegue-DiagramadeDespliegue.md).
+>
+> En esta guía, `<dominio>` es `oscarbautista.tech`, el subdominio de la web es `closer` y el de la API es `closer-api`.
+
 Arquitectura en producción:
 
 ```
 Usuario ─► Cloudflare (DNS · TLS · CDN)
-             ├─► app.<dominio> ─► Vercel (web Next.js)
-             └─► api.<dominio> ─► Render (API NestJS, imagen Docker)
+             ├─► closer.oscarbautista.tech     ─► Vercel (web Next.js)
+             └─► closer-api.oscarbautista.tech ─► Render (API NestJS, imagen Docker)
                                     ├─► Upstash (Redis: caché y límites)
                                     ├─► Supabase (PostgreSQL vía Supavisor + Auth)
                                     └─► Gemini (texto)
@@ -21,11 +25,11 @@ Orden recomendado (cada paso usa datos del anterior):
 | 1 | Supabase | URL, claves, cadenas de conexión | 10 min |
 | 2 | Google AI Studio | API key de Gemini | 3 min |
 | 3 | Upstash | URL de Redis | 3 min |
-| 4 | Render | API en `https://closer-api.onrender.com` | 15 min |
+| 4 | Render | API en `https://closer-api-<sufijo>.onrender.com` (la real es `closer-api-f17b`) | 15 min |
 | 5 | GitHub (secretos) | Migraciones y despliegue automáticos | 5 min |
 | 6 | Vercel | Web en `https://<proyecto>.vercel.app` | 10 min |
 | 7 | Supabase Auth | Login con enlace por correo | 5 min |
-| 8 | Dominio + Cloudflare | `app.<dominio>` y `api.<dominio>` con CDN | 20 min + propagación |
+| 8 | Dominio + Cloudflare | `closer.<dominio>` y `closer-api.<dominio>` con CDN | 20 min + propagación |
 
 Anota los valores en un lugar privado (no en el repo) a medida que los obtienes.
 
@@ -159,31 +163,35 @@ Prueba: abre la URL de Vercel → **Iniciar sesión** → completa el onboarding
 
 ## 8. Dominio, DNS y CDN (Cloudflare)
 
-1. Compra un dominio. Lo más simple es **Cloudflare Registrar** (dash.cloudflare.com → *Domain Registration*), porque el DNS queda en Cloudflare automáticamente. Si lo compras en otro registrador, agrégalo a Cloudflare (*Add a domain*, plan Free) y cambia los *nameservers* en el registrador por los que indique Cloudflare.
-2. **Vercel → Project → Settings → Domains** → agrega `app.<dominio>`.
-3. **Render → closer-api → Settings → Custom Domains** → agrega `api.<dominio>`.
-4. **Cloudflare → DNS → Records**:
+Dominio usado: `oscarbautista.tech`, comprado en get.tech (Namify). Se usan dos subdominios para que la raíz quede libre: `closer` (web) y `closer-api` (API). Se usa guion y no un segundo nivel (`api.closer...`) porque el certificado gratuito de Cloudflare solo cubre `*.oscarbautista.tech`.
+
+1. **Cloudflare → Add a domain** → `oscarbautista.tech`, plan **Free**. Cloudflare asigna dos *nameservers* (`clarissa.ns.cloudflare.com` y `marty.ns.cloudflare.com`).
+2. **Namify → dominio → DNS → Nameservers** → reemplazar los de Namify (`ns1…ns4.dns.host`) por los dos de Cloudflare. Cuando el registro de `.tech` publica el cambio, Cloudflare marca la zona como **Activa**. Para comprobarlo: `nslookup -type=NS oscarbautista.tech`.
+3. **Cloudflare → SSL/TLS → Overview** → modo **Full (strict)**.
+4. **Vercel → Project → Settings → Domains → Add Existing** → `closer.oscarbautista.tech`.
+5. **Render → closer-api → Settings → Custom Domains** → `closer-api.oscarbautista.tech`.
+6. **Cloudflare → DNS → Records**:
 
 | Tipo | Nombre | Destino | Proxy |
 |---|---|---|---|
-| CNAME | `app` | `cname.vercel-dns.com` | Activado (nube naranja) |
-| CNAME | `api` | `closer-api.onrender.com` | Activado (nube naranja) |
+| CNAME | `closer` | el valor que indica Vercel (`<id>.vercel-dns-017.com` o `cname.vercel-dns.com`) | Activado (nube naranja) |
+| CNAME | `closer-api` | `closer-api-f17b.onrender.com` | Activado (nube naranja) |
 
-   Si Render o Vercel no logran verificar el dominio, desactiva el proxy (nube gris) hasta que lo verifiquen y vuelve a activarlo.
-5. **Cloudflare → SSL/TLS → Overview** → modo **Full (strict)**.
-6. Actualiza las URLs:
-   - Vercel: `NEXT_PUBLIC_API_URL` = `https://api.<dominio>/api/v1` → **Redeploy**.
-   - Render: `CORS_ORIGINS` = `https://app.<dominio>`.
-   - Supabase Auth: *Site URL* y *Redirect URLs* con `https://app.<dominio>`.
-   - GitHub: variable `PROD_API_URL` = `https://api.<dominio>/api/v1` y `PROD_WEB_URL` = `https://app.<dominio>`.
+   Crear cada registro con la nube **gris** (*DNS only*), esperar a que Vercel muestre *Valid Configuration* y Render *Verified* con certificado emitido, y después activar la nube naranja.
+7. Actualiza las URLs:
+   - Vercel: `NEXT_PUBLIC_API_URL` = `https://closer-api.oscarbautista.tech/api/v1` → **Redeploy**. Vercel avisa que el prefijo `NEXT_PUBLIC_` expone el valor al navegador: es correcto, la URL de la API es pública.
+   - Render: `CORS_ORIGINS` = `https://closer.oscarbautista.tech,https://closer-arquitectura.vercel.app`, guardando con **Save and deploy** (con *Save only* la API sigue con el valor anterior).
+   - Supabase Auth: *Site URL* = `https://closer.oscarbautista.tech` y *Redirect URL* `https://closer.oscarbautista.tech/auth/callback`.
+   - GitHub → *Settings → Secrets and variables → Actions → Variables* (del repositorio): `PROD_API_URL` = `https://closer-api.oscarbautista.tech/api/v1` y `PROD_WEB_URL` = `https://closer.oscarbautista.tech`.
 
-Con el proxy de Cloudflare activo, los archivos estáticos (`/_next/static/*`, con caché de un año) se sirven desde la CDN.
+Con el proxy de Cloudflare activo, los archivos estáticos (`/_next/static/*`, con caché de un año) se sirven desde la CDN: la segunda petición responde `cf-cache-status: HIT`.
 
 ## Antes de presentar
 
-- Render gratuito se **duerme tras 15 minutos sin uso** y tarda unos 50 s en despertar. Abre `https://api.<dominio>/api/v1/health/ready` unos minutos antes.
+- Render gratuito se **duerme tras 15 minutos sin uso** y tarda unos 50 s en despertar. Abre https://closer-api.oscarbautista.tech/api/v1/health/ready unos minutos antes.
+- Inicia sesión antes de la demo: la sesión queda guardada y no dependes del correo en vivo.
 - Haz una práctica completa con voz real para confirmar micrófono, Gemini y evaluación.
-- Comparte el repositorio con la docente si es privado (es público).
+- El repositorio es público; no hace falta compartirlo con la docente.
 
 ## Problemas frecuentes
 

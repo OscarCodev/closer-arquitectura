@@ -2,6 +2,18 @@
 
 Simulador de llamadas de venta con IA: el vendedor practica por voz con un prospecto simulado (Gemini Live) y recibe una evaluación por turno.
 
+## En producción
+
+| Qué | URL | Plataforma |
+|---|---|---|
+| Web | https://closer.oscarbautista.tech | Vercel, detrás de Cloudflare (DNS, TLS y CDN) |
+| API | https://closer-api.oscarbautista.tech/api/v1 | Render (imagen Docker), detrás de Cloudflare |
+| Swagger | https://closer-api.oscarbautista.tech/api/docs | — |
+| Base de datos y login | Supabase (PostgreSQL + Auth) | — |
+| Caché | Upstash Redis | — |
+
+Detalle por componente y diagrama: [Despliegue · Producción](docs/04-modelo-c4/Despliegue-DiagramadeDespliegue.md). Procedimiento: [guía de despliegue](docs/despliegue/guia-despliegue.md).
+
 Monorepo con dos aplicaciones:
 
 | Carpeta | Qué es | Tecnología |

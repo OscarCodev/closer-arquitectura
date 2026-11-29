@@ -58,7 +58,7 @@ Los jobs `migrate`, `deploy-api` y `deploy-web` usan el *environment* `productio
 | `VERCEL_TOKEN` | Vercel → Account Settings → Tokens |
 | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | `.vercel/project.json` después de `npx vercel link` en `apps/web` |
 
-3. **Variables** (Settings → Variables → Actions): `PROD_API_URL` (p. ej. `https://api.tu-dominio.com/api/v1`) y `PROD_WEB_URL`.
+3. **Variables** (Settings → Secrets and variables → Actions → pestaña Variables): `PROD_API_URL` = `https://closer-api.oscarbautista.tech/api/v1` y `PROD_WEB_URL` = `https://closer.oscarbautista.tech`. Deben ser variables del repositorio (no del environment), porque el job `smoke` no usa el environment `production`.
 4. **Branch protection** para `main`: exigir que los checks `API · lint, tipos, pruebas y cobertura`, `Web · lint, tipos y build` y `E2E · Playwright` pasen antes de hacer merge.
 
 Las variables de entorno de la API en producción (Supabase, Gemini, Redis) se configuran en el proveedor de hosting, no en GitHub; ver `apps/api/.env.example`.
